@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kshiteesh Bhardwaj</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=DM+Sans:wght@300;400;500&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet"/>
+
+<style>
+/* ================================================================
+   TOKENS — change these to retheme everything
+================================================================ */
+:root {
+  --bg:         #080810;
+  --bg2:        #0d0d1a;
+  --parch:      #e8e0cc;
+  --parch-dim:  rgba(232,224,204,0.5);
+  --parch-faint:rgba(232,224,204,0.18);
+  --red:        #c94040;
+  --gold:       #c9a84c;
+  --sage:       #6b9e8a;
+  --violet:     #8b7ec8;
+  --border:     rgba(232,224,204,0.08);
+
+  --garamond: 'EB Garamond', Georgia, serif;
+  --sans:     'DM Sans', system-ui, sans-serif;
+  --mono:     'Space Mono', monospace;
+}
+
+/* ================================================================
+   RESET
+================================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--parch);
+  font-family:var(--garamond);
+  font-size:18px;
+  line-height:1.75;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--red);color:#fff}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--red)}
+
+/* ================================================================
+   CANVAS — full-page particle field
+================================================================ */
+#canvas{
+  position:fixed;inset:0;
+  pointer-events:none;
+  z-index:0;
+  opacity:0.55;
+}
+
+/* ================================================================
+   NAV
+================================================================ */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:200;
+  padding:1.4rem 3rem;
+  display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(to bottom,rgba(8,8,16,0.95) 60%,transparent);
+  transition:background 0.4s;
+}
+.nav-sig{
+  font-family:var(--garamond);
+  font-style:italic;
+  font-size:1.05rem;
+  color:var(--gold);
+  letter-spacing:0.04em;
+}
+.nav-right{
+  display:flex;gap:2.5rem;list-style:none;
+}
+.nav-right a{
+  font-family:var(--mono);
+  font-size:0.62rem;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--parch-dim);
+  transition:color 0.25s;
+}
+.nav-right a:hover{color:var(--parch)}
+
+/* ================================================================
+   HERO
+================================================================ */
+.hero{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  justify-content:center;
+  padding:8rem 3rem 4rem;
+  max-width:1200px;margin:0 auto;
+}
+.hero-top{
+  display:flex;align-items:flex-start;gap:5rem;
+}
+/* PHOTO PLACEHOLDER */
+.photo-well{
+  flex-shrink:0;
+  width:200px;height:260px;
+  border:1px solid var(--border);
+  position:relative;
+  overflow:hidden;
+  background:var(--bg2);
+}
+.photo-well::before{
+  content:"";
+  position:absolute;inset:0;
+  background:
+    linear-gradient(135deg,rgba(201,160,76,0.08) 0%,transparent 60%),
+    linear-gradient(225deg,rgba(139,126,200,0.06) 0%,transparent 60%);
+}
+.photo-well .photo-label{
+  position:absolute;bottom:1rem;left:0;right:0;
+  text-align:center;
+  font-family:var(--mono);font-size:0.58rem;
+  letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--parch-faint);
+}
+/* replace .photo-well with an <img> when you have a photo */
+.photo-well img{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
+
+.hero-text{flex:1}
+.hero-kicker{
+  font-family:var(--mono);
+  font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--sage);margin-bottom:1.5rem;
+}
+.hero-name{
+  font-family:var(--garamond);
+  font-size:clamp(3.5rem,8vw,7rem);
+  font-weight:500;line-height:1.0;
+  letter-spacing:-0.01em;
+  color:var(--parch);
+  margin-bottom:1.2rem;
+}
+.hero-name em{font-style:italic;color:var(--gold)}
+.hero-verse{
+  font-style:italic;
+  font-size:clamp(1rem,2vw,1.2rem);
+  color:var(--parch-dim);
+  max-width:520px;
+  line-height:1.8;
+  border-left:1px solid var(--red);
+  padding-left:1.25rem;
+  margin-bottom:2rem;
+}
+.hero-links{
+  display:flex;gap:1rem;flex-wrap:wrap;
+  margin-top:1rem;
+}
+.pill{
+  font-family:var(--mono);font-size:0.6rem;
+  letter-spacing:0.12em;text-transform:uppercase;
+  padding:0.45rem 1.1rem;
+  border:1px solid var(--border);
+  color:var(--parch-dim);
+  transition:border-color 0.3s,color 0.3s,transform 0.3s;
+  display:inline-block;
+}
+.pill:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+
+.hero-scroll{
+  margin-top:4rem;
+  display:flex;align-items:center;gap:1rem;
+  font-family:var(--mono);font-size:0.6rem;
+  letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--parch-faint);
+  animation:pulse-down 2.5s ease-in-out infinite;
+}
+.hero-scroll::before{
+  content:"";width:40px;height:1px;
+  background:linear-gradient(to right,transparent,var(--parch-faint));
+  display:block;
+}
+@keyframes pulse-down{
+  0%,100%{transform:translateY(0);opacity:0.4}
+  50%{transform:translateY(6px);opacity:0.7}
+}
+
+/* ================================================================
+   FLOWING TEXT SECTIONS — no hard boxes
+================================================================ */
+.flow{
+  position:relative;z-index:1;
+  max-width:760px;
+  margin:0 auto;
+  padding:5rem 3rem;
+}
+.flow.wide{max-width:1100px}
+.section-rune{
+  font-family:var(--mono);
+  font-size:0.6rem;letter-spacing:0.22em;text-transform:uppercase;
+  color:var(--red);
+  margin-bottom:2rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.section-rune::after{
+  content:"";flex:1;max-width:60px;
+  height:1px;background:var(--red);opacity:0.4;
+}
+.drop-cap::first-letter{
+  font-size:4.5rem;line-height:0.8;
+  float:left;margin:0.1em 0.12em 0 0;
+  color:var(--gold);font-style:italic;font-weight:500;
+}
+.big-thought{
+  font-family:var(--garamond);
+  font-size:clamp(1.4rem,3.5vw,2.2rem);
+  font-style:italic;line-height:1.45;
+  color:var(--parch);
+  margin:2rem 0;
+}
+.prose{
+  color:var(--parch-dim);
+  font-size:1rem;line-height:1.9;
+  margin:1.25rem 0;
+}
+.aside-quote{
+  font-style:italic;
+  border-left:1px solid var(--gold);
+  padding-left:1.5rem;
+  margin:2.5rem 0;
+  color:var(--parch-dim);
+}
+.aside-quote cite{
+  display:block;margin-top:0.5rem;
+  font-family:var(--mono);font-size:0.58rem;
+  letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--gold);opacity:0.7;font-style:normal;
+}
+.inline-accent{color:var(--gold)}
+.inline-red{color:var(--red)}
+.inline-sage{color:var(--sage)}
+.inline-violet{color:var(--violet)}
+
+/* ================================================================
+   CONSTELLATION — the scattershot of interests
+================================================================ */
+.constellation{
+  position:relative;z-index:1;
+  padding:4rem 3rem 6rem;
+  overflow:hidden;
+}
+.constellation-title{
+  font-family:var(--garamond);
+  font-size:clamp(1.8rem,4vw,3rem);
+  font-style:italic;font-weight:400;
+  text-align:center;
+  color:var(--parch-dim);
+  margin-bottom:4rem;
+}
+.stars-field{
+  position:relative;
+  max-width:1000px;margin:0 auto;
+  height:500px;
+}
+.star-node{
+  position:absolute;
+  font-family:var(--garamond);
+  font-style:italic;
+  font-size:clamp(0.85rem,1.5vw,1.1rem);
+  color:var(--parch-dim);
+  cursor:default;
+  transition:color 0.4s,transform 0.4s;
+  white-space:nowrap;
+}
+.star-node::before{
+  content:"·";
+  margin-right:0.4em;
+  font-size:1.4em;
+  vertical-align:middle;
+  color:var(--red);
+  transition:color 0.4s;
+}
+.star-node:hover{color:var(--parch);transform:scale(1.12)}
+.star-node:hover::before{color:var(--gold)}
+
+/* ================================================================
+   THINGS — the fluid work/writing cards
+================================================================ */
+.things{
+  position:relative;z-index:1;
+  max-width:1100px;margin:0 auto;
+  padding:5rem 3rem;
+}
+.things-intro{
+  max-width:640px;margin-bottom:4rem;
+}
+.things-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+}
+.thing{
+  background:var(--bg);
+  padding:2.25rem 2rem;
+  transition:background 0.35s;
+  position:relative;overflow:hidden;
+}
+.thing::after{
+  content:"";position:absolute;
+  top:0;left:0;right:0;height:1px;
+  background:linear-gradient(to right,transparent,var(--thing-accent,var(--red)),transparent);
+  transform:scaleX(0);
+  transition:transform 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+.thing:hover{background:var(--bg2)}
+.thing:hover::after{transform:scaleX(1)}
+.thing-status{
+  font-family:var(--mono);font-size:0.58rem;
+  letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--thing-accent,var(--red));
+  margin-bottom:0.75rem;opacity:0.8;
+}
+.thing-title{
+  font-family:var(--garamond);font-size:1.1rem;font-weight:500;
+  line-height:1.35;margin-bottom:0.5rem;
+}
+.thing-body{
+  font-size:0.85rem;color:var(--parch-faint);line-height:1.75;
+  margin-bottom:1rem;
+}
+.thing-link{
+  font-family:var(--mono);font-size:0.58rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--thing-accent,var(--red));
+  opacity:0.6;transition:opacity 0.2s,letter-spacing 0.2s;
+  display:inline-block;
+}
+.thing:hover .thing-link{opacity:1;letter-spacing:0.15em}
+.thing-link::after{content:" →"}
+
+/* span variants for interesting grid layout */
+.thing.span2{grid-column:span 2}
+.thing.tall{grid-row:span 2}
+
+/* ================================================================
+   FRAGMENTS — philosophical scattered thoughts
+================================================================ */
+.fragments{
+  position:relative;z-index:1;
+  padding:5rem 3rem;
+  background:var(--bg2);
+}
+.frag-inner{max-width:1100px;margin:0 auto}
+.frag-header{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:3rem;
+  flex-wrap:wrap;gap:1rem;
+}
+.frag-title{
+  font-family:var(--garamond);
+  font-size:clamp(2rem,4vw,3rem);
+  font-weight:400;font-style:italic;
+}
+.frag-sub{
+  font-family:var(--mono);font-size:0.6rem;
+  letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--parch-faint);
+  max-width:260px;text-align:right;
+}
+.frag-masonry{
+  columns:3;column-gap:1.5rem;
+}
+.frag-card{
+  break-inside:avoid;
+  margin-bottom:1.5rem;
+  padding:1.75rem;
+  background:var(--bg);
+  border:1px solid var(--border);
+  position:relative;
+  transition:border-color 0.3s;
+}
+.frag-card:hover{border-color:rgba(232,224,204,0.2)}
+.frag-card.gold-top{border-top:2px solid var(--gold)}
+.frag-card.red-top{border-top:2px solid var(--red)}
+.frag-card.sage-top{border-top:2px solid var(--sage)}
+.frag-card.violet-top{border-top:2px solid var(--violet)}
+.frag-text{
+  font-family:var(--garamond);font-style:italic;
+  font-size:clamp(0.95rem,1.5vw,1.1rem);
+  line-height:1.65;color:var(--parch);
+}
+.frag-attr{
+  margin-top:0.75rem;
+  font-family:var(--mono);font-size:0.58rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--parch-faint);
+}
+
+/* ================================================================
+   GALLERY — visual space
+================================================================ */
+.gallery{
+  position:relative;z-index:1;
+  padding:5rem 3rem;
+  max-width:1100px;margin:0 auto;
+}
+.gal-intro{
+  max-width:520px;margin-bottom:3rem;
+}
+.gal-mosaic{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  grid-auto-rows:120px;
+  gap:4px;
+}
+.gtile{
+  overflow:hidden;position:relative;
+  transition:filter 0.4s,transform 0.4s;
+  filter:saturate(0.5) brightness(0.7);
+}
+.gtile:hover{filter:saturate(1) brightness(0.9);transform:scale(1.02);z-index:2}
+.gtile.c2{grid-column:span 2}
+.gtile.c3{grid-column:span 3}
+.gtile.r2{grid-row:span 2}
+.gtile.r3{grid-row:span 3}
+.ginner{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--garamond);font-style:italic;
+  font-size:0.9rem;text-align:center;padding:1rem;
+  line-height:1.4;color:rgba(232,224,204,0.35);
+}
+/* Abstract colour fields — replace with real images */
+.ga{background:linear-gradient(135deg,#100820 0%,#2a1060 100%)}
+.gb{background:linear-gradient(160deg,#0a1f18 0%,#1a4a38 100%)}
+.gc{background:linear-gradient(135deg,#1f0808 0%,#501818 100%)}
+.gd{background:radial-gradient(ellipse at 30% 70%,#1e1a40 0%,#080810 100%)}
+.ge{background:linear-gradient(200deg,#1a1000 0%,#3a2800 100%)}
+.gf{background:linear-gradient(135deg,#050510 0%,#1a1a40 100%)}
+.gg{background:linear-gradient(160deg,#0f1f18 0%,#1a3a2a 100%)}
+.gh{background:radial-gradient(ellipse at 80% 20%,#2a1a40 0%,#080810 100%)}
+
+/* ================================================================
+   AMBIENT RECOMMENDATIONS (nonchalant picks, not a list)
+================================================================ */
+.drifting{
+  position:relative;z-index:1;
+  padding:5rem 3rem;
+  background:var(--bg2);
+}
+.drift-inner{max-width:900px;margin:0 auto}
+.drift-prose{
+  font-family:var(--garamond);
+  font-size:1.1rem;line-height:2.2;
+  color:var(--parch-dim);
+}
+.drift-prose .rec-inline{
+  color:var(--parch);
+  border-bottom:1px solid var(--gold);
+  padding-bottom:1px;
+  cursor:default;
+  font-style:italic;
+  transition:color 0.2s,border-color 0.2s;
+}
+.drift-prose .rec-inline:hover{color:var(--gold);border-color:transparent}
+.drift-prose .rec-inline[data-note]{position:relative}
+.drift-prose .rec-inline[data-note]:hover::after{
+  content:attr(data-note);
+  position:absolute;bottom:calc(100% + 8px);left:50%;
+  transform:translateX(-50%);
+  background:var(--bg2);border:1px solid var(--border);
+  padding:0.6rem 0.9rem;
+  font-style:normal;font-family:var(--mono);font-size:0.6rem;
+  letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--parch-dim);white-space:nowrap;
+  pointer-events:none;z-index:10;
+}
+
+/* ================================================================
+   CONNECT
+================================================================ */
+.connect{
+  position:relative;z-index:1;
+  padding:7rem 3rem 10rem;
+  text-align:center;
+}
+.connect-glyph{
+  font-family:var(--garamond);font-style:italic;
+  font-size:clamp(2.5rem,7vw,6rem);
+  font-weight:500;
+  color:var(--parch-faint);
+  margin-bottom:1.5rem;
+  line-height:1;
+}
+.connect-verse{
+  font-style:italic;
+  color:var(--parch-dim);
+  max-width:440px;margin:0 auto 3rem;
+  line-height:1.9;
+}
+.connect-row{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:0.75rem;
+}
+.connect-link{
+  font-family:var(--mono);font-size:0.62rem;
+  letter-spacing:0.15em;text-transform:uppercase;
+  padding:0.7rem 1.5rem;
+  border:1px solid var(--border);
+  color:var(--parch-dim);
+  display:inline-flex;align-items:center;gap:0.5rem;
+  transition:all 0.3s;
+}
+.connect-link:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-3px)}
+
+/* ================================================================
+   FOOTER
+================================================================ */
+footer{
+  position:relative;z-index:1;
+  border-top:1px solid var(--border);
+  padding:1.75rem 3rem;
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--mono);font-size:0.58rem;
+  letter-spacing:0.1em;color:var(--parch-faint);
+  flex-wrap:wrap;gap:0.5rem;
+}
+footer a{color:var(--parch-faint);transition:color 0.2s}
+footer a:hover{color:var(--red)}
+
+/* ================================================================
+   ANIMATIONS — REVEAL ON SCROLL
+================================================================ */
+.reveal{
+  opacity:0;transform:translateY(24px);
+  transition:opacity 0.8s cubic-bezier(0.16,1,0.3,1),
+             transform 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible{opacity:1;transform:none}
+.reveal-slow{transition-duration:1.2s}
+.reveal-delay-1{transition-delay:0.12s}
+.reveal-delay-2{transition-delay:0.24s}
+.reveal-delay-3{transition-delay:0.36s}
+
+/* ================================================================
+   FLOATING GLYPHS
+================================================================ */
+.glyph-float{
+  position:fixed;
+  font-family:var(--garamond);font-style:italic;
+  font-size:clamp(8rem,18vw,18rem);
+  color:rgba(232,224,204,0.015);
+  pointer-events:none;z-index:0;
+  user-select:none;line-height:1;
+  transition:transform 0.1s linear;
+}
+#glyph1{top:10vh;right:-2vw}
+#glyph2{bottom:10vh;left:-2vw}
+
+/* ================================================================
+   HORIZONTAL MARQUEE
+================================================================ */
+.marquee-wrap{
+  position:relative;z-index:1;
+  overflow:hidden;
+  padding:1.25rem 0;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  background:var(--bg2);
+}
+.marquee-track{
+  display:flex;gap:0;
+  animation:marquee 30s linear infinite;
+  white-space:nowrap;
+}
+.marquee-track:hover{animation-play-state:paused}
+.mitem{
+  font-family:var(--garamond);font-style:italic;
+  font-size:1rem;color:var(--parch-faint);
+  padding:0 2.5rem;flex-shrink:0;
+}
+.mitem span{color:var(--gold);margin-left:0.3rem}
+@keyframes marquee{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+
+/* ================================================================
+   RESPONSIVE
+================================================================ */
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem}
+  .hero{padding:7rem 1.5rem 3rem}
+  .hero-top{flex-direction:column;gap:2.5rem}
+  .photo-well{width:140px;height:180px}
+  .things-grid{grid-template-columns:1fr}
+  .thing.span2{grid-column:span 1}
+  .frag-masonry{columns:2}
+  .gal-mosaic{grid-template-columns:repeat(3,1fr)}
+  .flow{padding:3rem 1.5rem}
+  .things,.gallery,.connect,.drifting,.fragments,.constellation{padding:3rem 1.5rem}
+  .stars-field{height:auto;display:flex;flex-wrap:wrap;gap:1rem;justify-content:center}
+  .star-node{position:static!important;transform:none!important}
+}
+@media(max-width:600px){
+  .nav-right{display:none}
+  .frag-masonry{columns:1}
+  .gal-mosaic{grid-template-columns:repeat(2,1fr)}
+  .things-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ================================================================
+     BACKGROUND CANVAS
+================================================================ -->
+<canvas id="canvas"></canvas>
+
+<!-- Floating large glyphs -->
+<div class="glyph-float" id="glyph1">ψ</div>
+<div class="glyph-float" id="glyph2">∞</div>
+
+<!-- ================================================================
+     NAV
+================================================================ -->
+<nav>
+  <span class="nav-sig">Kshiteesh</span>
+  <ul class="nav-right">
+    <!-- ADD NEW NAV LINKS HERE -->
+    <li><a href="#about">Being</a></li>
+    <li><a href="#things">Making</a></li>
+    <li><a href="#fragments">Fragments</a></li>
+    <li><a href="#gallery">Seeing</a></li>
+    <li><a href="#drifting">Drifting</a></li>
+    <li><a href="#connect">Find me</a></li>
+  </ul>
+</nav>
+
+<!-- ================================================================
+     HERO
+================================================================ -->
+<section class="hero" id="home">
+  <div class="hero-top">
+
+    <!-- PHOTO — replace the div with <img src="your-photo.jpg" alt="Kshiteesh"> when ready -->
+    <div class="photo-well reveal">
+      <!-- <img src="your-photo.jpg" alt="Kshiteesh Bhardwaj"/> -->
+      <span class="photo-label">photograph</span>
+    </div>
+
+    <div class="hero-text">
+      <p class="hero-kicker reveal">India · Mathematics → Cognitive Science</p>
+      <h1 class="hero-name reveal reveal-delay-1">
+        Kshiteesh<br/><em>Bhardwaj</em>
+      </h1>
+      <p class="hero-verse reveal reveal-delay-2">
+        "The unexamined life is not worth living." — Socrates<br/>
+        <span style="opacity:0.55;font-size:0.9em">The over-examined life is still alive, at least.</span>
+      </p>
+      <div class="hero-links reveal reveal-delay-3">
+        <!-- ADD / EDIT LINKS HERE -->
+        <a href="https://www.linkedin.com/in/kshiteesh-bhardwaj-88154520b/" target="_blank" class="pill">LinkedIn</a>
+        <a href="https://medium.com" target="_blank" class="pill">Medium</a>
+        <a href="https://kshiteeshb24@iitk.ac.in" class="pill">Email</a>
+        <!-- <a href="https://github.com/yourhandle" target="_blank" class="pill">GitHub</a> -->
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll reveal">Scroll downward</div>
+</section>
+
+<!-- ================================================================
+     MARQUEE
+================================================================ -->
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track" id="marquee">
+    <!-- Items are cloned in JS for seamless loop -->
+  </div>
+</div>
+
+<!-- ================================================================
+     ABOUT — philosophical, no life story
+================================================================ -->
+<div class="flow" id="about">
+  <div class="section-rune reveal">Being</div>
+
+  <p class="big-thought reveal">
+    "All that we are is the result of what we have thought." — Dhammapada
+  </p>
+
+  <p class="prose drop-cap reveal reveal-slow">
+    From India. Started with the certainty of mathematics — the Platonic conviction
+    that truth exists independent of us — and arrived at cognitive science wondering
+    whether there is a "us" independent of truth. The journey between those two positions
+    has been everything.
+  </p>
+
+  <div class="aside-quote reveal">
+    "Know thyself." <br/>
+    <span style="opacity:0.5;font-size:0.9em">…yes, but which self, and by which faculty of knowing?</span>
+    <cite>After Delphi</cite>
+  </div>
+
+  <p class="prose reveal">
+    There's an old idea — in Vedānta, in Stoicism, in early phenomenology — that the
+    mind looking at itself is the strangest recursion possible. Not a problem to be solved,
+    but a <span class="inline-gold">territory to be wandered</span>. That's more or less
+    the operating mode here.
+  </p>
+
+  <p class="prose reveal">
+    Writing happens. Things get built. Equations surface. EEG data gets stared at.
+    Articles appear. Questions multiply faster than answers — which seems about right.
+    <span class="inline-sage">The Zen masters called it beginner's mind;</span>
+    cognitive science calls it hypothesis generation. Same country, different maps.
+  </p>
+
+  <div class="aside-quote reveal" style="border-color:var(--violet)">
+    "tat tvam asi" — thou art that.
+    <cite>Chandogya Upanishad</cite>
+  </div>
+</div>
+
+<!-- ================================================================
+     CONSTELLATION OF INTERESTS
+================================================================ -->
+<div class="constellation reveal" id="universe">
+  <p class="constellation-title">…and what the mind keeps circling back to</p>
+  <div class="stars-field" id="stars">
+    <!-- Nodes are placed by JS — edit STAR_NODES array below to add/remove -->
+  </div>
+</div>
+
+<!-- ================================================================
+     THINGS — writing, tools, work, ideas
+================================================================ -->
+<div class="things reveal" id="things">
+  <div class="things-intro">
+    <div class="section-rune">Making</div>
+    <h2 style="font-family:var(--garamond);font-size:clamp(1.8rem,4vw,2.8rem);font-style:italic;font-weight:400;line-height:1.2;margin-bottom:1rem">
+      Things that came<br/>out of the wandering
+    </h2>
+    <p class="prose">Papers, articles, tools, utilities, how-tos, perspectives —
+    not a portfolio, just the residue of curiosity hitting things.</p>
+  </div>
+
+  <div class="things-grid">
+    <!-- =====================================================
+         ADD NEW THINGS HERE
+         style="--thing-accent: var(--gold)" changes the colour
+         classes: span2 (wider), tall (taller)
+    ===================================================== -->
+    <div class="thing span2" style="--thing-accent:var(--gold)">
+      <div class="thing-status">Research · EEG · Behaviour</div>
+      <div class="thing-title">Cognitive Science @ IIT Kanpur</div>
+      <div class="thing-body">MS(Research) work — EEG data analysis, behavioural modelling, experiment design, and reading deeply into the literature. Supervised by K. M. Sharika.</div>
+      <a href="https://sites.google.com/view/k-m-sharika/team" target="_blank" class="thing-link">Lab page</a>
+    </div>
+
+    <div class="thing" style="--thing-accent:var(--red)">
+      <div class="thing-status">Paper · In progress</div>
+      <div class="thing-title">Untitled (consciousness)</div>
+      <div class="thing-body">Taking its time. Good things do.</div>
+      <span class="thing-link" style="cursor:default">When it's ready</span>
+    </div>
+
+    <div class="thing" style="--thing-accent:var(--sage)">
+      <div class="thing-status">Article · Medium</div>
+      <div class="thing-title">On the Strangeness of the Observer</div>
+      <div class="thing-body">What happens when the instrument of knowing tries to know itself.</div>
+      <a href="https://medium.com" target="_blank" class="thing-link">Read</a>
+    </div>
+
+    <div class="thing" style="--thing-accent:var(--violet)">
+      <div class="thing-status">Perspective</div>
+      <div class="thing-title">Evolution Doesn't Have a Plan</div>
+      <div class="thing-body">On teleology, blind variation, and why we keep projecting purpose onto a purposeless process.</div>
+      <span class="thing-link" style="cursor:default">Coming</span>
+    </div>
+
+    <div class="thing" style="--thing-accent:var(--gold)">
+      <div class="thing-status">Tool · Web</div>
+      <div class="thing-title">A Small Useful Thing</div>
+      <div class="thing-body">Built for one specific annoying problem. No name yet.</div>
+      <span class="thing-link" style="cursor:default">Soon</span>
+    </div>
+
+    <div class="thing span2" style="--thing-accent:var(--red)">
+      <div class="thing-status">How-to · Writing</div>
+      <div class="thing-title">How to Sit With a Question</div>
+      <div class="thing-body">A practical-ish guide to the kind of thinking that doesn't want to be efficient. Not self-help. More like philosophical field notes on attention.</div>
+      <span class="thing-link" style="cursor:default">Being written</span>
+    </div>
+
+    <div class="thing" style="--thing-accent:var(--sage)">
+      <div class="thing-status">Perspective</div>
+      <div class="thing-title">The Society Inside the Skull</div>
+      <div class="thing-body">Social cognition, distributed minds, and why the individual/collective boundary is fuzzier than we like.</div>
+      <span class="thing-link" style="cursor:default">Draft</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     FRAGMENTS — philosophical thought cards
+================================================================ -->
+<section class="fragments" id="fragments">
+  <div class="frag-inner">
+    <div class="frag-header reveal">
+      <h2 class="frag-title">Fragments &amp;<br/>borrowed light</h2>
+      <p class="frag-sub">Ideas that arrived from elsewhere and haven't left</p>
+    </div>
+    <div class="frag-masonry reveal reveal-slow">
+      <!-- ====================================================
+           ADD NEW FRAGMENT CARDS HERE
+           classes: gold-top / red-top / sage-top / violet-top
+      ==================================================== -->
+      <div class="frag-card gold-top">
+        <p class="frag-text">"The river is not made of water. It is the pattern water makes while passing through."</p>
+        <p class="frag-attr">On process & identity — after Heraclitus</p>
+      </div>
+
+      <div class="frag-card red-top">
+        <p class="frag-text">"You cannot step into the same river twice, for it is not the same river and you are not the same you."</p>
+        <p class="frag-attr">Heraclitus (paraphrased by Plato)</p>
+      </div>
+
+      <div class="frag-card sage-top">
+        <p class="frag-text">"Consciousness is not a thing but a process — not a noun but a verb."</p>
+        <p class="frag-attr">After Whitehead — process philosophy</p>
+      </div>
+
+      <div class="frag-card violet-top">
+        <p class="frag-text">"We are not thinking machines that feel; we are feeling machines that think."</p>
+        <p class="frag-attr">Antonio Damasio</p>
+      </div>
+
+      <div class="frag-card gold-top">
+        <p class="frag-text">"nāhaṃ manyeta — I do not think that I think." The ego that claims to know is the last to understand itself.</p>
+        <p class="frag-attr">Kena Upanishad</p>
+      </div>
+
+      <div class="frag-card red-top">
+        <p class="frag-text">"All models are wrong, but some are useful." The terrifying corollary: the map we call 'self' is also a model.</p>
+        <p class="frag-attr">After George Box</p>
+      </div>
+
+      <div class="frag-card sage-top">
+        <p class="frag-text">"The eye with which I see God is the same eye with which God sees me."</p>
+        <p class="frag-attr">Meister Eckhart</p>
+      </div>
+
+      <div class="frag-card violet-top">
+        <p class="frag-text">Mathematics is not invented; it is remembered. The question is what is doing the remembering.</p>
+        <p class="frag-attr">On Platonism — a live argument</p>
+      </div>
+
+      <div class="frag-card gold-top">
+        <p class="frag-text">"The universe is not made of atoms; it is made of stories."</p>
+        <p class="frag-attr">Muriel Rukeyser</p>
+      </div>
+
+      <div class="frag-card red-top">
+        <p class="frag-text">"sankhāra dukkha" — even existence, just as it is, contains a grain of suffering. Not pessimism; cartography.</p>
+        <p class="frag-attr">Pali Canon — Second Noble Truth</p>
+      </div>
+
+      <div class="frag-card sage-top">
+        <p class="frag-text">"To live is to choose. But to choose well, you must know who you are and what you stand for, where you want to go and why you want to get there."</p>
+        <p class="frag-attr">Kofi Annan — though it echoes Aristotle</p>
+      </div>
+
+      <div class="frag-card violet-top">
+        <p class="frag-text">Evolution selected for survival, not truth. Our perceptions are not windows; they are instruments. Different instruments from the ones beetles or bats use. All equally partial.</p>
+        <p class="frag-attr">After Donald Hoffman, Interface Theory</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     GALLERY
+================================================================ -->
+<div class="gallery" id="gallery">
+  <div class="gal-intro reveal">
+    <div class="section-rune">Seeing</div>
+    <h2 style="font-family:var(--garamond);font-style:italic;font-weight:400;font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.2;margin-bottom:0.75rem">Visual<br/>residue</h2>
+    <p class="prose" style="font-size:0.9rem">
+      Diagrams, sketches, images that mean something, visual essays —
+      arriving slowly. Hover to look.
+    </p>
+  </div>
+  <div class="gal-mosaic reveal reveal-slow">
+    <!-- ====================================================
+         GALLERY TILES
+         Replace .ginner text with <img src="..."> or keep as mood tiles
+         Classes: c2/c3 (column span), r2/r3 (row span)
+         Colour classes: ga gb gc gd ge gf gg gh
+    ==================================================== -->
+    <div class="gtile c2 r3 ga"><div class="ginner">The architecture of attention</div></div>
+    <div class="gtile r2 gb"><div class="ginner">Entropy &amp; form</div></div>
+    <div class="gtile gc"><div class="ginner">Ψ</div></div>
+    <div class="gtile r2 gd"><div class="ginner">Neural field</div></div>
+    <div class="gtile ge"><div class="ginner">∮</div></div>
+    <div class="gtile c2 gf"><div class="ginner">The self as strange loop — after Hofstadter</div></div>
+    <div class="gtile r2 gg"><div class="ginner">Temporal binding</div></div>
+    <div class="gtile gh"><div class="ginner">σ</div></div>
+    <div class="gtile c2 ga"><div class="ginner">[ photographs &amp; visual essays coming ]</div></div>
+  </div>
+</div>
+
+<!-- ================================================================
+     DRIFTING RECOMMENDATIONS — not a list, a paragraph
+================================================================ -->
+<div class="drifting" id="drifting">
+  <div class="drift-inner">
+    <div class="section-rune reveal">Drifting</div>
+    <h2 class="reveal" style="font-family:var(--garamond);font-style:italic;font-weight:400;font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.2;margin-bottom:2rem">
+      Things I keep<br/>returning to
+    </h2>
+    <!-- ====================================================
+         RECOMMENDATIONS — written as flowing prose
+         .rec-inline marks a hoverable name
+         data-note adds a tooltip
+    ==================================================== -->
+    <p class="drift-prose reveal">
+      If I were to point somewhere, I'd point at
+      <span class="rec-inline" data-note="Hofstadter — the recursion is the point">Gödel, Escher, Bach</span>
+      — not because it answers anything, but because it shows you the shape of the question.
+      <span class="rec-inline" data-note="Varela, Thompson & Rosch — cognition as enacted, not computed">The Embodied Mind</span>
+      did something similar for me with consciousness. Then there's
+      <span class="rec-inline" data-note="Friston — free energy principle, active inference">Karl Friston's active inference framework</span>
+      which is either the unified theory of mind or a beautiful over-reach — probably both.
+      <span class="rec-inline" data-note="Merleau-Ponty — the body as primary subject">Phenomenology of Perception</span>
+      is slow and rewarding. So is
+      <span class="rec-inline" data-note="Damasio — emotion as the bedrock of reason">Descartes' Error</span>.
+      Outside academia:
+      <span class="rec-inline" data-note="Camus — absurdity as a starting point, not an ending">The Myth of Sisyphus</span>
+      for a particular kind of morning. The
+      <span class="rec-inline" data-note="The Yoga Sutras — consciousness as witness">Patanjali Sutras</span>
+      for a different kind.
+      <span class="rec-inline" data-note="What it actually is to sit with one question for a long time — recommended">Genuine boredom</span>
+      is underrated and free.
+    </p>
+    <!-- ADD MORE PARAGRAPHS HERE in the same style -->
+  </div>
+</div>
+
+<!-- ================================================================
+     CONNECT
+================================================================ -->
+<div class="connect" id="connect">
+  <div class="connect-glyph reveal">∿</div>
+  <h2 class="reveal" style="font-family:var(--garamond);font-style:italic;font-size:clamp(2rem,5vw,4rem);font-weight:400;margin-bottom:1.5rem">
+    Find me
+  </h2>
+  <p class="connect-verse reveal">
+    "If you have something to say, say it — the world has always been waiting for
+    one more honest voice." — somewhere, loosely
+  </p>
+  <div class="connect-row reveal">
+    <!-- ADD / EDIT LINKS HERE -->
+    <a href="https://www.linkedin.com/in/kshiteesh-bhardwaj-88154520b/" target="_blank" class="connect-link">LinkedIn</a>
+    <a href="https://medium.com" target="_blank" class="connect-link">Medium</a>
+    <a href="mailto:kshiteeshb24@iitk.ac.in" class="connect-link">Email</a>
+    <a href="https://www.cgs.iitk.ac.in/MS_Student.php" target="_blank" class="connect-link">IIT Kanpur · CGS</a>
+    <!-- <a href="https://github.com/yourhandle" target="_blank" class="connect-link">GitHub</a> -->
+  </div>
+</div>
+
+<!-- ================================================================
+     FOOTER
+================================================================ -->
+<footer>
+  <span>Kshiteesh Bhardwaj · India</span>
+  <span style="letter-spacing:0.05em;font-style:italic;font-family:var(--garamond)">Mathematics → Cognitive Science → ?</span>
+  <a href="#home">↑ top</a>
+</footer>
+
+<!-- ================================================================
+     JAVASCRIPT
+================================================================ -->
+<script>
+/* ================================================================
+   STAR NODES — edit this array to add/remove interest nodes
+   [label, left%, top%] — positions are for desktop
+================================================================ */
+const STAR_NODES = [
+  ["consciousness",     "5%",  "12%"],
+  ["the hard problem",  "30%", "5%"],
+  ["evolution",         "62%", "8%"],
+  ["self & identity",   "85%", "22%"],
+  ["Vedānta",           "10%", "40%"],
+  ["mathematics",       "42%", "30%"],
+  ["EEG & behaviour",   "70%", "42%"],
+  ["phenomenology",     "18%", "65%"],
+  ["language",          "50%", "58%"],
+  ["social cognition",  "78%", "68%"],
+  ["emotion & affect",  "30%", "80%"],
+  ["tools & utilities", "60%", "82%"],
+  ["creation",          "88%", "50%"],
+  ["Stoicism",          "5%",  "85%"],
+  ["process philosophy","42%", "72%"],
+];
+
+/* build constellation */
+const field = document.getElementById("stars");
+STAR_NODES.forEach(([label, left, top]) => {
+  const el = document.createElement("div");
+  el.className = "star-node";
+  el.textContent = label;
+  el.style.left = left;
+  el.style.top  = top;
+  // gentle float animation with random offset
+  const dur   = 5 + Math.random() * 5;
+  const delay = Math.random() * 5;
+  const amp   = 4 + Math.random() * 6;
+  el.style.animation = `float-node ${dur}s ${delay}s ease-in-out infinite alternate`;
+  el.style.setProperty("--amp", `${amp}px`);
+  field.appendChild(el);
+});
+
+/* ================================================================
+   MARQUEE — topics scrolling across
+================================================================ */
+const MARQUEE_ITEMS = [
+  ["Consciousness", "ψ"],
+  ["Mathematics",   "∂"],
+  ["Evolution",     "∿"],
+  ["Self",          "∞"],
+  ["Language",      "λ"],
+  ["Emotion",       "∮"],
+  ["Society",       "σ"],
+  ["Creation",      "Δ"],
+  ["Cognition",     "θ"],
+  ["Wandering",     "∴"],
+];
+const track = document.getElementById("marquee");
+const doubled = [...MARQUEE_ITEMS,...MARQUEE_ITEMS];
+doubled.forEach(([label, glyph]) => {
+  const s = document.createElement("span");
+  s.className = "mitem";
+  s.innerHTML = `${label}<span>${glyph}</span>`;
+  track.appendChild(s);
+});
+
+/* ================================================================
+   PARTICLE CANVAS — subtle starfield
+================================================================ */
+const canvas  = document.getElementById("canvas");
+const ctx     = canvas.getContext("2d");
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+function mkParticle() {
+  return {
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: Math.random() * 0.8 + 0.2,
+    dx: (Math.random() - 0.5) * 0.15,
+    dy: (Math.random() - 0.5) * 0.15,
+    alpha: Math.random() * 0.5 + 0.1,
+    // slight pulse
+    pulse: Math.random() * Math.PI * 2,
+    pspeed: Math.random() * 0.01 + 0.005,
+  };
+}
+for (let i = 0; i < 220; i++) particles.push(mkParticle());
+
+let mouseX = W / 2, mouseY = H / 2;
+window.addEventListener("mousemove", e => { mouseX = e.clientX; mouseY = e.clientY; });
+
+function drawFrame() {
+  ctx.clearRect(0, 0, W, H);
+
+  // mouse-reactive glow
+  const grd = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, 300);
+  grd.addColorStop(0, "rgba(201,160,76,0.03)");
+  grd.addColorStop(1, "transparent");
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, W, H);
+
+  particles.forEach(p => {
+    p.pulse += p.pspeed;
+    const a = p.alpha + Math.sin(p.pulse) * 0.08;
+
+    // distant-mouse attraction — very subtle
+    const dx = mouseX - p.x, dy = mouseY - p.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 200) {
+      p.x += dx * 0.00015;
+      p.y += dy * 0.00015;
+    }
+
+    p.x += p.dx; p.y += p.dy;
+    if (p.x < 0) p.x = W;
+    if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H;
+    if (p.y > H) p.y = 0;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(232,224,204,${a})`;
+    ctx.fill();
+  });
+
+  // draw faint lines between nearby particles
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const a = particles[i], b = particles[j];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dist < 80) {
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `rgba(201,160,76,${0.03 * (1 - dist / 80)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+
+  requestAnimationFrame(drawFrame);
+}
+drawFrame();
+
+/* ================================================================
+   SCROLL REVEAL
+================================================================ */
+const revealObs = new IntersectionObserver(
+  entries => entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add("visible");
+  }),
+  { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+);
+document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
+
+/* ================================================================
+   FLOATING GLYPHS — parallax with scroll
+================================================================ */
+const glyph1 = document.getElementById("glyph1");
+const glyph2 = document.getElementById("glyph2");
+let ticking = false;
+window.addEventListener("scroll", () => {
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      glyph1.style.transform = `translateY(${y * 0.12}px) rotate(${y * 0.01}deg)`;
+      glyph2.style.transform = `translateY(${-y * 0.08}px) rotate(${-y * 0.008}deg)`;
+      ticking = false;
+    });
+    ticking = true;
+  }
+});
+
+/* ================================================================
+   STAR NODE FLOAT — CSS keyframe injected via JS
+================================================================ */
+const styleSheet = document.createElement("style");
+styleSheet.textContent = `
+  @keyframes float-node {
+    from { transform: translateY(0px); }
+    to   { transform: translateY(var(--amp, 6px)); }
+  }
+`;
+document.head.appendChild(styleSheet);
+</script>
+</body>
+</html>
